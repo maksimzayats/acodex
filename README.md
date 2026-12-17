@@ -68,7 +68,8 @@ For a client that starts an MCP subprocess, configure the installed
 `acodex-stdio` command with no arguments. Use the same Codex CDP setup
 and config as above. The subprocess serves newline-delimited UTF-8
 JSON-RPC on stdin and stdout until EOF. It does not start the HTTP server.
-Requests are limited to 16 MiB per line.
+Requests are limited to 16 MiB per line. A JSON parsing error produces an
+error response and leaves the stream open for the next request.
 
 ```json
 {"mcpServers": {"acodex": {"command": "acodex-stdio"}}}
@@ -83,7 +84,9 @@ acodex-stdio --listen-unix "$HOME/.acodex/run/mcp.sock"
 ```
 
 Connect each client with a Unix socket relay such as `nc -U /absolute/path/to/mcp.sock`.
-All clients have the same access to Desktop. Use a fresh socket path.
+All clients have the same access to Desktop. Use a path whose parent directories
+other users cannot replace. Interrupting the server disconnects all clients.
+Check the outcome of any interrupted tool call before retrying it. Use a fresh socket path.
 The server refuses to overwrite an existing socket. If a crash leaves
 one behind, check that its owner has stopped before removing it.
 

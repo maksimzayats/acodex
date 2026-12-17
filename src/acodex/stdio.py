@@ -7,8 +7,9 @@ import asyncio
 import json
 import os
 import socket
+import stat
 import sys
-from collections.abc import Generator
+from collections.abc import AsyncGenerator, Generator
 from contextlib import AsyncExitStack, closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +20,7 @@ from acodex.http.mcp.codec import JSONRPCCodec
 from acodex.http.mcp.constants import JSONRPC_PARSE_ERROR
 from acodex.http.mcp.handler import MCPRequestsHandler
 from acodex.ioc.http import get_container
+from acodex.local_streams import LocalClients
 
 MAX_LINE = 16_777_216
 PRIVATE_MASK = 0o77
@@ -36,7 +38,7 @@ class LineServer:
         """Return one encoded response or no bytes for notifications."""
         try:
             request = self.codec.validate(json.loads(line.decode("utf-8")))
-        except ValueError:
+        except (ValueError, RecursionError):
             request = self.codec.raw_error(None, code=JSONRPC_PARSE_ERROR, message="Parse error")
         if isinstance(request, dict):
             payload = request
@@ -49,13 +51,12 @@ class LineServer:
 
     async def stdio(self, reader: BinaryIO, writer: BinaryIO) -> None:
         """Serve the client until EOF, reserving stdout for protocol messages."""
-        while line := await asyncio.to_thread(reader.readline, MAX_LINE + 1):
-            if len(line) > MAX_LINE:
-                raise ValueError("MCP request exceeds the line limit")
-            response = await self.dispatch(line)
-            if response:
-                writer.write(response)
-                writer.flush()
+        async with AsyncExitStack() as cleanup:
+            async for line in input_lines(reader, cleanup):
+                response = await self.dispatch(line)
+                if response:
+                    writer.write(response)
+                    writer.flush()
 
     async def serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         """Process each connection in order, independently of other clients."""
@@ -68,9 +69,11 @@ class LineServer:
     async def listen(self, path: Path) -> None:
         """Serve a user-private Unix socket until cancellation."""
         with private_socket(path) as listener:
-            server = await asyncio.start_unix_server(self.serve, sock=listener, limit=MAX_LINE - 1)
-            async with server:
-                await server.serve_forever()
+            clients = LocalClients(self.serve)
+            server = await asyncio.start_unix_server(
+                clients.accept, sock=listener, limit=MAX_LINE - 1
+            )
+            await clients.run(server, asyncio.Future[None]())
 
     async def _exchange(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         while line := await reader.readline():
@@ -78,6 +81,28 @@ class LineServer:
             if response:
                 writer.write(response)
                 await writer.drain()
+
+
+async def input_lines(source: BinaryIO, cleanup: AsyncExitStack) -> AsyncGenerator[bytes, None]:
+    """Read pipes without blocking executor shutdown. Regular files cannot be polled.
+
+    Yields:
+        One bounded input line at a time.
+
+    """
+    if stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+        while line := source.readline(MAX_LINE + 1):
+            if len(line) > MAX_LINE:
+                raise ValueError("MCP request exceeds the line limit")
+            yield line
+        return
+    reader = asyncio.StreamReader(limit=MAX_LINE - 1)
+    protocol = asyncio.StreamReaderProtocol(reader)
+    loop = asyncio.get_running_loop()
+    transport, _ = await loop.connect_read_pipe(lambda: protocol, source)
+    cleanup.callback(transport.close)
+    while line := await reader.readline():
+        yield line
 
 
 @contextmanager
