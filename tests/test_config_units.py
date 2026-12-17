@@ -23,6 +23,7 @@ def test_default_config_shape_and_settings() -> None:
         "server": {"host": "127.0.0.1", "port": 45218},
         "codex": {
             "app_path": "/Applications/Codex.app",
+            "cdp_transport": "websocket",
             "cdp_host": "127.0.0.1",
             "cdp_port": 45217,
             "request_timeout": 10.0,

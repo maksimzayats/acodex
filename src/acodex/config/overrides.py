@@ -37,6 +37,7 @@ ENVIRONMENT_FIELDS: tuple[EnvironmentField, ...] = (
     EnvironmentField(SERVER_SECTION, "host", "ACODEX_SERVER_HOST"),
     EnvironmentField(SERVER_SECTION, "port", "ACODEX_SERVER_PORT", int),
     EnvironmentField(CODEX_SECTION, "app_path", "ACODEX_CODEX_APP_PATH"),
+    EnvironmentField(CODEX_SECTION, "cdp_transport", "ACODEX_CODEX_APP_CDP_TRANSPORT"),
     EnvironmentField(CODEX_SECTION, "cdp_host", "ACODEX_CODEX_APP_CDP_HOST"),
     EnvironmentField(CODEX_SECTION, "cdp_port", "ACODEX_CODEX_APP_CDP_PORT", int),
     EnvironmentField(

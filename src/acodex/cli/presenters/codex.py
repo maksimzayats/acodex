@@ -16,6 +16,16 @@ class CodexPresenter:
 
     def status(self, codex_status: dict[str, Any]) -> None:
         """Render Codex app status."""
+        if codex_status.get("configured_cdp_url") == "pipe":
+            self.base.key_values(
+                "Codex App Status",
+                [
+                    ("App path", codex_status["app_path"]),
+                    ("Process", self._process_text(codex_status)),
+                    ("CDP transport", "Private pipe, use acodex tools list to check connectivity"),
+                ],
+            )
+            return
         self.base.key_values("Codex App Status", self._status_rows(codex_status))
         self._print_status_warning(codex_status)
 

@@ -126,8 +126,11 @@ class CodexAppManager:
             "running": process is not None,
             "pid": process_pid,
             "detected_cdp_port": detected_port,
-            "configured_cdp_url": config.codex.cdp_url,
-            "cdp_reachable": self.cdp_probe.reachable(
+            "configured_cdp_url": "pipe"
+            if config.codex.cdp_transport == "pipe"
+            else config.codex.cdp_url,
+            "cdp_reachable": config.codex.cdp_transport == "websocket"
+            and self.cdp_probe.reachable(
                 config.codex.cdp_url,
                 timeout=config.codex.request_timeout,
             ),
@@ -143,6 +146,8 @@ class CodexAppManager:
             CodexAppError: If confirmation is required or CDP does not become reachable.
 
         """
+        if config.codex.cdp_transport == "pipe":
+            raise CodexAppError("In pipe mode the server launches Codex on first use")
         process = self.find_codex_process(config.codex.app_path)
         if process is not None and detect_cdp_port(process.command) == config.codex.cdp_port:
             return "Codex is already running with CDP port {}".format(config.codex.cdp_port)
