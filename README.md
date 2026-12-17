@@ -62,6 +62,31 @@ Stop the managed bridge when you are done:
 acodex server stop
 ```
 
+## Local MCP clients
+
+For a client that starts an MCP subprocess, configure the installed
+`acodex-stdio` command with no arguments. Use the same Codex CDP setup
+and config as above. The subprocess serves newline-delimited UTF-8
+JSON-RPC on stdin and stdout until EOF. It does not start the HTTP server.
+Requests are limited to 16 MiB per line.
+
+```json
+{"mcpServers": {"acodex": {"command": "acodex-stdio"}}}
+```
+
+On Unix, several trusted clients can share one bridge. Run the following
+in a separate terminal, using a private directory owned by your account.
+
+```sh
+mkdir -m 700 -p "$HOME/.acodex/run"
+acodex-stdio --listen-unix "$HOME/.acodex/run/mcp.sock"
+```
+
+Connect each client with a Unix socket relay such as `nc -U /absolute/path/to/mcp.sock`.
+All clients have the same access to Desktop. Use a fresh socket path.
+The server refuses to overwrite an existing socket. If a crash leaves
+one behind, check that its owner has stopped before removing it.
+
 ## CLI
 
 Common commands:

@@ -37,6 +37,7 @@ dependencies = [
 
 [project.scripts]
 acodex = "acodex.cli.__main__:main"
+acodex-stdio = "acodex.stdio:main"
 
 [project.urls]
 Homepage = "https://github.com/maksimzayats/acodex"
