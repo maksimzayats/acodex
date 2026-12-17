@@ -73,6 +73,7 @@ Full defaults matrix:
 | `server` | `host` | `127.0.0.1` | `ACODEX_SERVER_HOST` | `acodex server start --host` |
 | `server` | `port` | `45218` | `ACODEX_SERVER_PORT` | `acodex server start --port` |
 | `codex` | `app_path` | `/Applications/Codex.app` | `ACODEX_CODEX_APP_PATH` | `acodex codex relaunch --app` |
+| `codex` | `cdp_transport` | `websocket` | `ACODEX_CODEX_APP_CDP_TRANSPORT` | None |
 | `codex` | `cdp_host` | `127.0.0.1` | `ACODEX_CODEX_APP_CDP_HOST` | None |
 | `codex` | `cdp_port` | `45217` | `ACODEX_CODEX_APP_CDP_PORT` | `acodex codex relaunch --port` |
 | `codex` | `request_timeout` | `10.0` | `ACODEX_CODEX_APP_CDP_REQUEST_TIMEOUT` | None |

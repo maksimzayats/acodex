@@ -95,6 +95,8 @@ class CodexCommandService:
             codex_app_path=codex_app_path,
             cdp_port=port,
         )
+        if config.codex.cdp_transport == "pipe":
+            return self.manager.relaunch(config, confirmed=False)
         app_status = self.manager.status(config)
         confirmed = yes
         if self._needs_relaunch_confirmation(app_status, config.codex.cdp_port, yes=yes):

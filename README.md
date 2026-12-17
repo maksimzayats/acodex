@@ -106,6 +106,28 @@ Configuration precedence and the full defaults matrix live in
 State-changing tool calls mutate the live Codex desktop app. Use
 `acodex tools call <tool> --help` before calling unfamiliar tools.
 
+## Private CDP pipe on macOS
+
+For a fresh launch, quit Codex yourself first and skip the port-based
+`codex relaunch` step. Start one acodex server with the pipe enabled.
+
+```sh
+ACODEX_CODEX_APP_CDP_TRANSPORT=pipe acodex server start
+acodex tools list
+```
+
+The first renderer request starts the configured app bundle with
+`--remote-debugging-pipe`. Set `ACODEX_CODEX_APP_PATH` to an absolute
+bundle path if necessary. Only start trusted apps. The server attaches to
+one Codex page and never falls back to a TCP debugging port. The MCP HTTP
+listener is unchanged.
+
+A pipe belongs to the launching server. It cannot attach to an existing
+process. If the connection breaks, quit the app and restart the server.
+Port probes cannot check the pipe. Use `acodex tools list` to test it.
+WebSocket remains the default. Set `codex.cdp_transport` to `"pipe"` in
+your config to persist this choice across CLI commands.
+
 ## Support
 
 When setup fails, start with the built-in diagnostics and managed server logs:

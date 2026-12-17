@@ -21,6 +21,7 @@ class CodexConfig(BaseModel):
     model_config = ConfigDict(extra=FORBID_EXTRA)
 
     app_path: str = "/Applications/Codex.app"
+    cdp_transport: Literal["websocket", "pipe"] = "websocket"
     cdp_host: str = "127.0.0.1"
     cdp_port: int = 45217
     request_timeout: float = 10.0

@@ -118,6 +118,15 @@ class Doctor:
     def _codex_checks(self, config: AcodexConfig) -> list[DoctorCheck]:
         status = self.codex_manager.status(config)
         app_exists = bool(status["app_exists"])
+        if config.codex.cdp_transport == "pipe":
+            return [
+                DoctorCheck(
+                    name="codex-app",
+                    status=CHECK_PASS if app_exists else CHECK_WARN,
+                    detail=str(status["app_path"]),
+                    fix=None if app_exists else _configure_codex_app_fix(),
+                ),
+            ]
         running = bool(status["running"])
         cdp_reachable = bool(status["cdp_reachable"])
         app_status = CHECK_PASS if app_exists else CHECK_WARN
