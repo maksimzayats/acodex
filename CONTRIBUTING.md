@@ -145,6 +145,9 @@ ACODEX_RUN_REAL_INTEGRATION=1 uv run pytest -m real_integration tests/
 
 Keep responsibilities narrow and explicit:
 
+- `src/acodex/stdio.py` runs the stdio or Unix socket entrypoint. Both
+  reuse the MCP codec, handler and CDP client from the HTTP container.
+  Run `uv run pytest -p no:anyio tests/test_stdio.py` without launching Desktop.
 - `src/acodex/cli/`: Typer command wiring, CLI orchestration, and terminal
   presentation.
 - `src/acodex/cli/server/` and `src/acodex/cli/tools/`: managed server and MCP
